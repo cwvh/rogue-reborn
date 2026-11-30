@@ -73,6 +73,7 @@ pub const GL_TEXTURE_WRAP_S: u32 = 0x2802;
 pub const GL_TEXTURE_WRAP_T: u32 = 0x2803;
 pub const GL_LINEAR: u32 = 0x2601;
 pub const GL_CLAMP_TO_EDGE: u32 = 0x812F;
+pub const GL_REPEAT: u32 = 0x2901;
 pub const GL_RGB: u32 = 0x1907;
 pub const GL_RGBA: u32 = 0x1908;
 

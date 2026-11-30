@@ -60,6 +60,9 @@ pub fn poll_window(pass: InputPass, glfw: &mut glfw::Glfw, events: &glfw::GlfwRe
                     (Key::T, Action::Press) => {
                         toggles.textured = !toggles.textured;
                     }
+                    (Key::K, Action::Press) => {
+                        toggles.sky = !toggles.sky;
+                    }
                     (Key::L, Action::Press) if session.net.is_some() => {
                         toggles.lag_meter = !toggles.lag_meter;
                     }

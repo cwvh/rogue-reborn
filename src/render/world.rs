@@ -271,6 +271,9 @@ pub fn draw_world(pass: WorldPass, toggles: &Toggles, pview: &mut PlayerView, te
         let mut world_view = [0f32; 16];
         glGetFloatv(GL_MODELVIEW_MATRIX, world_view.as_mut_ptr());
         view_to_map = casings::invert_affine(&world_view);
+        if let (true, true, Some(sky)) = (toggles.textured, toggles.sky, &level_draw.sky) {
+            sky.draw(&world_view);
+        }
 
         // What the portals show from here: the rooms the player is in, and each room
         // seen through the previous one's portals (see visibility::plan)

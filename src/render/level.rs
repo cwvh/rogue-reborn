@@ -1,7 +1,8 @@
 //! Tables about the level's objects, built once for drawing it.
 
 use std::collections::HashMap;
-use rogue_reborn::{coplanar, map, sim};
+use rogue_reborn::{coplanar, map, mission, sim};
+use crate::render::sky::SkyDraw;
 use crate::textures;
 
 pub struct LevelDraw {
@@ -18,6 +19,7 @@ pub struct LevelDraw {
     pub door_leaf: Vec<bool>,
     pub doors_by_room: HashMap<u32, Vec<usize>>,
     pub all_doors: Vec<usize>,
+    pub sky: Option<SkyDraw>,
 }
 
 /// How a material's soft sprite is blended over the level, if it is one: `Some(true)` adds
@@ -34,7 +36,7 @@ fn sprite_blend(m: &map::Material, map_num: &str) -> Option<bool> {
 }
 
 impl LevelDraw {
-    pub fn new(level: &map::Map, sim: &sim::Sim, map_num: &str) -> LevelDraw {
+    pub fn new(level: &map::Map, sim: &sim::Sim, map_num: &str, map_path: &std::path::Path, demo: bool) -> LevelDraw {
         let coplanar_layers = level.geometries.objects.iter().map(coplanar::layers).collect();
         let pane_objects = level.geometries.objects.iter().map(|o| sim.panes.iter().any(|g| g.name == o.name)).collect();
         let sprite_blends = level.materials.materials.iter().map(|m| sprite_blend(m, map_num)).collect();
@@ -48,6 +50,7 @@ impl LevelDraw {
             }
         }
         let all_doors = (0..sim.doors.len()).collect();
-        LevelDraw { coplanar_layers, pane_objects, sprite_blends, glowing, all_objects, door_leaf, doors_by_room, all_doors }
+        let sky = if demo { None } else { mission::sky(map_path).and_then(|name| SkyDraw::load(&name)) };
+        LevelDraw { sky, coplanar_layers, pane_objects, sprite_blends, glowing, all_objects, door_leaf, doors_by_room, all_doors }
     }
 }

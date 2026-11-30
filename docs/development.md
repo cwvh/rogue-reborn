@@ -43,6 +43,7 @@ Audio plays through the default output device. With none, sound is switched off 
 | `--demo [--npcs N]` | a plain 10 m box with you and up to 8 characters (default 8) standing close by, for trying weapons and grenades |
 | `--free-fly` | start in free-fly instead of walking |
 | `--wireframe` | wireframe instead of textured |
+| `--no-sky` | no sky behind the level (gray) |
 | `--spawn N` | start at the Nth mission spawn point (1-based) |
 | `--difficulty easy\|medium\|hard` | which of the mission's difficulty files places its terrorists (medium by default). On the 18 RM levels the terrorists stand where the mission starts them, a team at one of its places picked at random (`--seed` fixes it), each in the model their kit names, holding its weapon and waiting in their stance. A terrorist who sees you turns and fires, and one who hears you comes to see. Elsewhere, characters stand at the spawn points |
 | `--max-fps N` | cap the frame rate (turns vsync off); the default is vsync |
@@ -80,6 +81,7 @@ cargo aliases are in `.cargo/config.toml`: `cargo rr`, `cargo demo`, `cargo wtes
 | --- | --- |
 | F1 | toggle first person and free-fly (collision off, Shift = faster, scroll = zoom) |
 | T | textured / wireframe |
+| K | sky on / off |
 | P, C | show portals, show collision points |
 | B | outline in yellow what bullets hit of each player (your own in third person or free-fly): their posed body, or without the players' model, cylinders for the legs, belly, chest and head |
 | N | characters blink or not |

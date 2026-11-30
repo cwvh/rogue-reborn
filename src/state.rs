@@ -4,6 +4,7 @@ use crate::args::Args;
 // What the keys switch on and off, and the dumps and the restart they ask for
 pub struct Toggles {
     pub textured: bool,
+    pub sky: bool,
     pub first_person: bool,
     pub third_person: bool,
     pub planning_level_index: usize,
@@ -29,6 +30,7 @@ impl Toggles {
     pub fn new(args: &Args) -> Toggles {
         Toggles {
             textured: args.textured,
+            sky: !args.no_sky,
             first_person: args.first_person,
             third_person: args.third_person,
             planning_level_index: 0,

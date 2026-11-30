@@ -445,9 +445,43 @@ pub fn parse(text: &str) -> Result<Vec<Team>> {
     }
 }
 
+/// The sky model (`sky_night_rainy.qob`) the mission on the level at `map_path` names, if it has a sky
+pub fn sky(map_path: &Path) -> Option<String> {
+    let want = map_path.file_name()?.to_string_lossy().to_lowercase();
+    for entry in std::fs::read_dir("data/mission").ok()?.flatten() {
+        let path = entry.path();
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mis")) {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(&path) else { continue };
+        let mut lines = text.lines();
+        let quoted = |l: &str| l.split('"').nth(1).map(str::to_string);
+        let Some(map) = lines.by_ref().find(|l| l.contains("// Map Filename")).and_then(quoted) else { continue };
+        if map.to_lowercase() != want {
+            continue;
+        }
+        let on = lines.by_ref().find(|l| l.contains("Skybox on?"))?;
+        if on.split_whitespace().next() != Some("1") {
+            return None;
+        }
+        return lines.next().and_then(quoted);
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missions_name_their_skies() {
+        if !Path::new("data/mission").exists() {
+            return;
+        }
+        assert_eq!(sky(Path::new("data/map/rm11/rm11.map")).as_deref(), Some("sky_night_cloudy_mountains.qob"));
+        assert_eq!(sky(Path::new("data/map/m00/citystreet_large.map")).as_deref(), Some("sky_night_rainy.qob"));
+        assert_eq!(sky(Path::new("data/map/none/nothing.map")), None);
+    }
 
     const TEAM: &str = "BeginTeams\n// a comment\n\"Response Team\"\t// Team Name\nTerrorist\t// Team Type\n1\n0\n0\n\n\
         \"Terrorist\"\n\"Response #1\"\n\"TER_arab_cat2_02.ter\"\n\"TER_arab_cat2_AK47.kit\"\n0\nBored\nCellPhone\nStand\n\

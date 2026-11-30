@@ -44,6 +44,7 @@ pub struct Args {
     pub yaw: Option<f32>,
     pub pitch: Option<f32>,
     pub textured: bool,
+    pub no_sky: bool,
     pub portals: bool,
     /// Draw everything at full brightness, as before the level's light files were read
     pub flat_light: bool,
@@ -174,6 +175,7 @@ pub fn parse_args() -> Args {
             "--pitch" => args.pitch = it.next().and_then(|v| v.parse().ok()),
             "--textured" => args.textured = true,
             "--wireframe" => args.textured = false,
+            "--no-sky" => args.no_sky = true,
             "--portals" => args.portals = true,
             "--collisions" => args.collisions = true,
             "--sprite-mode" => args.sprite_mode = it.next().and_then(|v| v.parse().ok()).unwrap_or(0),

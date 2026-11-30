@@ -75,7 +75,7 @@ fn main() {
     let mut textures = HashMap::new();
     let mut toggles = Toggles::new(&args);
     let last_step = Instant::now();
-    let level_draw = LevelDraw::new(&level, &sim, &session.map_num);
+    let level_draw = LevelDraw::new(&level, &sim, &session.map_num, &session.map_path, args.demo);
     let mut pressed = Pressed::default();
     let mut audio = Audio::new(&args, &session.map_path);
     // A scripted run, or a replay, takes one tick a frame instead of keeping time

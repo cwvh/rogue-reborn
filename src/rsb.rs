@@ -32,7 +32,7 @@ pub fn read(filename: &Path) -> anyhow::Result<Rsb> {
             let mut tmp = vec![0u8; 256 * std::mem::size_of::<u32>()];
             let mut colors = Vec::with_capacity(256);
             buf.read_exact(&mut tmp)?;
-            for w in tmp.windows(4) {
+            for w in tmp.chunks_exact(4) {
                 let b = w[0];
                 let g = w[1];
                 let r = w[2];
