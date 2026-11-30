@@ -1,6 +1,7 @@
 //! Command-line options; mainly for repeatable headless screenshots.
 
 use std::path::PathBuf;
+use rogue_reborn::binds::Input;
 use rogue_reborn::impact::Surface;
 
 // Command-line options; mainly for repeatable headless screenshots
@@ -121,6 +122,54 @@ pub struct Args {
     pub hold: Option<String>,
     // Hold W for this many frames and print the position trace
     pub walk: Option<u32>,
+    // Keys to press and release on given frames (--keys)
+    pub keys: Vec<(Input, u32, Option<u32>)>,
+    // Console lines to run at startup (--exec)
+    pub exec: Vec<String>,
+    // Positions of the --exec and --keys words. A restart drops them so they run only once.
+    pub once: Vec<usize>,
+}
+
+// Counts the words taken, so that --exec and --keys can record their positions
+struct Words<I> {
+    words: I,
+    taken: usize,
+}
+
+impl<I: Iterator<Item = String>> Iterator for Words<I> {
+    type Item = String;
+
+    fn next(&mut self) -> Option<String> {
+        let word = self.words.next();
+        self.taken += usize::from(word.is_some());
+        word
+    }
+}
+
+// Each item is KEY:FROM-TO or KEY:FROM. The key goes down on frame FROM and up on frame TO.
+// Without TO it never goes up, which suits the wheel.
+pub fn parse_keys(text: &str) -> Vec<(Input, u32, Option<u32>)> {
+    let one = |item: &str| {
+        let (key, frames) = item.split_once(':')?;
+        let input = Input::from_name(key)?;
+        Some(match frames.split_once('-') {
+            Some((from, to)) => {
+                let (from, to) = (from.parse().ok()?, to.parse().ok()?);
+                if to < from {
+                    return None;
+                }
+                (input, from, Some(to))
+            }
+            None => (input, frames.parse().ok()?, None),
+        })
+    };
+    text.split(',').filter(|item| !item.is_empty()).filter_map(|item| {
+        let key = one(item);
+        if key.is_none() {
+            eprintln!("--keys expects KEY:FROM-TO or KEY:FROM, not {item:?}");
+        }
+        key
+    }).collect()
 }
 
 pub fn parse_gamma(value: Option<&str>) -> f32 {
@@ -134,8 +183,12 @@ pub fn parse_gamma(value: Option<&str>) -> f32 {
 }
 
 pub fn parse_args() -> Args {
+    parse(std::env::args().skip(1))
+}
+
+fn parse(words: impl Iterator<Item = String>) -> Args {
     let mut args = Args { gamma: 1.0, first_person: true, textured: true, ..Args::default() };
-    let mut it = std::env::args().skip(1);
+    let mut it = Words { words, taken: 0 };
     while let Some(a) = it.next() {
         match a.as_str() {
             "--map" => args.map = it.next().map(PathBuf::from),
@@ -251,6 +304,16 @@ pub fn parse_args() -> Args {
             "--god" => args.god = true,
             "--cinematic" => args.cinematic = true,
             "--walk" => args.walk = it.next().and_then(|v| v.parse().ok()),
+            "--keys" => {
+                let at = it.taken - 1;
+                args.keys = parse_keys(&it.next().unwrap_or_default());
+                args.once.extend(at..it.taken);
+            }
+            "--exec" => {
+                let at = it.taken - 1;
+                args.exec.extend(it.next());
+                args.once.extend(at..it.taken);
+            }
             other => eprintln!("ignoring unknown argument: {other}"),
         }
     }
@@ -272,5 +335,22 @@ mod tests {
         }
         assert_eq!(parse_gamma(Some("1.6")), 1.6);
         assert_eq!(parse_gamma(Some("5")), 5.0);
+    }
+
+    #[test]
+    fn keys_by_frame() {
+        assert_eq!(parse_keys("W:0-60,mouse1:10-20,MWHEELUP:5"), [(Input::W, 0, Some(60)), (Input::Mouse1, 10, Some(20)), (Input::WheelUp, 5, None)]);
+        assert_eq!(parse_keys("NOSUCH:1,W:x,W,W:60-10,W:3"), [(Input::W, 3, None)]);
+        assert!(parse_keys("").is_empty());
+    }
+
+    #[test]
+    fn the_words_that_act_once_are_found_where_they_are_options() {
+        let words = ["--name", "--exec", "--host", "--exec", "restart", "--keys", "F3:0", "--textured"];
+        let args = parse(words.iter().map(|w| w.to_string()));
+        assert_eq!(args.name.as_deref(), Some("--exec"));
+        assert!(args.host);
+        assert_eq!(args.exec, ["restart"]);
+        assert_eq!(args.once, [3, 4, 5, 6]);
     }
 }

@@ -1,7 +1,6 @@
 use std::collections::VecDeque;
 use std::path::Path;
 use std::time::Instant;
-use glfw::Key;
 use rogue_reborn::lobby::{self, Chat, Gate, LobbyView};
 use rogue_reborn::{grenade, map, sim};
 use rogue_reborn::net::client::Status;
@@ -25,7 +24,7 @@ pub struct Overlay {
     // While it shows, the keys and mouse are its, and the pointer is free.
     pub ui: Ui,
     pub ui_gl: UiGl,
-    pub gate: Gate<Key>,
+    pub gate: Gate,
     pub pointer_down: bool,
     // The chat, for the whole game, what has been typed for it to say, and the wheel turned
     // over the lobby since the last frame

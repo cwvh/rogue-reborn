@@ -7,6 +7,7 @@ mod events;
 mod frame;
 mod hud;
 mod input;
+mod keys;
 mod opengl;
 mod overlay;
 mod player;
@@ -34,7 +35,7 @@ use crate::render::world::{WorldPass, draw_world};
 use crate::render::window;
 use crate::audio::Audio;
 use crate::capture::{CapturePass, capture_frame};
-use crate::input::{InputPass, poll_window, script_keys};
+use crate::input::{Controls, InputPass, poll_window, script_keys, script_presses};
 use crate::frame::{FrameTicks, TickPass, run_ticks};
 use crate::events::{EventPass, handle_events};
 use crate::overlay::{HudPass, Overlay};
@@ -73,25 +74,30 @@ fn main() {
     // While it shows, the keys and mouse are its, and the pointer is free.
     let mut overlay = Overlay::new(session.joined.as_ref());
     let mut textures = HashMap::new();
-    let mut toggles = Toggles::new(&args);
+    let mut toggles = Toggles::new(&args, level.planning_levels.levels.len());
+    let mut console = crate::state::console(&mut toggles);
     let last_step = Instant::now();
     let level_draw = LevelDraw::new(&level, &sim, &session.map_num, &session.map_path, args.demo);
     let mut pressed = Pressed::default();
     let mut audio = Audio::new(&args, &session.map_path);
     // A scripted run, or a replay, takes one tick a frame instead of keeping time
-    let mut timing = Timing::new(args.walk.is_some() || (session.playback.is_some() && args.screenshot.is_some()), last_step);
+    let scripted = args.walk.is_some() || (!args.keys.is_empty() && session.net.is_none());
+    let mut timing = Timing::new(scripted || (session.playback.is_some() && args.screenshot.is_some()), last_step);
+    for line in &args.exec {
+        Controls { console: &mut console, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window }.run(line);
+    }
     let team_game = session.joined.as_ref().is_some_and(|s| s.bases.iter().all(|b| !b.is_empty()));
     let player_ejector = assets.weapon_def.as_ref().and_then(casings::Ejector::of);
     let mut out = FrameOutput::new();
     let base_speed = 7.5;
 
     while !window.should_close() {
-        let input_pass = InputPass { args: &args, level: &level, base_speed };
-        poll_window(input_pass, &mut glfw, &events, &mut window, &mut toggles, &mut overlay, &mut pview, &mut pressed, &mut scene, &mut session);
+        let mut controls = Controls { console: &mut console, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window };
+        poll_window(InputPass { args: &args, base_speed }, &mut glfw, &events, &mut overlay, &mut scene, &mut controls);
+        script_presses(&args, &timing, &overlay, &mut controls);
+        script_keys(&args, &sim, me, &timing, &overlay, &mut controls);
 
-        script_keys(&args, &sim, me, &timing, &mut overlay, &mut pview, &mut pressed);
-
-        let ticked = run_ticks(TickPass { me, base_speed }, &mut sim, &mut session, &mut toggles, &mut timing, &overlay, &mut pview, &mut pressed);
+        let ticked = run_ticks(TickPass { me, base_speed }, &mut sim, &mut session, &mut toggles, &mut timing, &console, &mut pview, &mut pressed);
         let FrameTicks { raw_dt, step_dt, events, shown } = ticked;
         let game_time = sim.time;
         // On a server, what moves is shown a little in the past, between its snapshots, so that

@@ -57,6 +57,13 @@ impl Input {
         matches!(self, Input::WheelUp | Input::WheelDown)
     }
 
+    /// The keys that chat and the console use for typing. WORLD1 and WORLD2 type characters
+    /// on non-US keyboards.
+    pub fn types_text(self) -> bool {
+        (Input::A..=Input::Grave).contains(&self) || (Input::Kp0..=Input::KpEquals).contains(&self)
+            || matches!(self, Input::Space | Input::Enter | Input::Backspace | Input::World1 | Input::World2)
+    }
+
     /// Why ESCAPE and GRAVE cannot be bound
     pub fn reserved(self) -> Option<&'static str> {
         match self {
@@ -226,6 +233,16 @@ mod tests {
         assert!(!Input::Mouse1.is_wheel());
         assert!(Input::Escape.reserved().is_some() && Input::Grave.reserved().is_some());
         assert!(Input::A.reserved().is_none());
+    }
+
+    #[test]
+    fn text_keys() {
+        for i in [Input::A, Input::Z, Input::Num0, Input::Grave, Input::Space, Input::Enter, Input::Backspace, Input::Kp0, Input::KpEnter, Input::KpEquals, Input::World1, Input::World2] {
+            assert!(i.types_text(), "{i:?}");
+        }
+        for i in [Input::Tab, Input::Escape, Input::F2, Input::LeftShift, Input::UpArrow, Input::Mouse1, Input::WheelUp] {
+            assert!(!i.types_text(), "{i:?}");
+        }
     }
 
     #[test]

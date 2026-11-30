@@ -7,8 +7,7 @@
 //! from what the client knows, and gives back the commands its clicks and typing make
 //! (`LobbyCommand`), for the client to send.
 
-use std::collections::{HashSet, VecDeque};
-use std::hash::Hash;
+use std::collections::VecDeque;
 
 use crate::net::proto::{CHAT_LENGTH, LobbyCommand, RoundResults, Session, chat_text};
 use crate::net::round::{Outcome, Phase, RoundState};
@@ -652,58 +651,24 @@ impl Chat {
     }
 }
 
-/// The keys and buttons that steer the player, which the lobby keeps from the game. Whatever is
-/// held when the lobby comes or goes is let go, and counts again only once pressed again, so
-/// that a held trigger, or the click on Start, does not fire in the round.
-pub struct Gate<K> {
+/// Whether the lobby is showing. While it shows, keys and buttons don't reach the game. When it
+/// appears or goes away, the client releases every held key. That way a held trigger, or the
+/// click on Start, does not fire in the round.
+#[derive(Default)]
+pub struct Gate {
     showing: bool,
-    held: HashSet<K>,
 }
 
-impl<K: Eq + Hash + Copy> Default for Gate<K> {
-    fn default() -> Gate<K> {
-        Gate { showing: false, held: HashSet::new() }
-    }
-}
-
-impl<K: Eq + Hash + Copy> Gate<K> {
-    /// Whether the lobby shows. Says whether that changed, which lets go of everything.
+impl Gate {
+    /// Returns whether it changed
     pub fn show(&mut self, showing: bool) -> bool {
         let changed = showing != self.showing;
-        if changed {
-            self.showing = showing;
-            self.held.clear();
-        }
+        self.showing = showing;
         changed
     }
 
     pub fn showing(&self) -> bool {
         self.showing
-    }
-
-    /// A key went down. Says whether it counts: never while the lobby shows.
-    pub fn press(&mut self, k: K) -> bool {
-        if !self.showing {
-            self.held.insert(k);
-        }
-        !self.showing
-    }
-
-    pub fn release(&mut self, k: K) {
-        self.held.remove(&k);
-    }
-
-    pub fn held(&self, k: K) -> bool {
-        self.held.contains(&k)
-    }
-
-    /// Hold or let go of a key by hand, as a scripted run does
-    pub fn set(&mut self, k: K, on: bool) {
-        if on && !self.showing {
-            self.held.insert(k);
-        } else {
-            self.held.remove(&k);
-        }
     }
 }
 
@@ -1054,22 +1019,11 @@ mod tests {
     }
 
     #[test]
-    fn a_held_key_counts_only_once_pressed_again_after_the_lobby_comes_or_goes() {
-        let mut gate: Gate<char> = Gate::default();
-        assert!(gate.press('F'));
-        assert!(gate.held('F'));
-        // The lobby shows: nothing counts
-        assert!(gate.show(true));
-        assert!(!gate.held('F'));
-        assert!(!gate.press('W'));
-        assert!(!gate.held('W'));
-        // The click on Start is held as the round begins: it is not a shot
-        assert!(gate.show(false));
-        assert!(!gate.held('F'));
-        gate.release('F');
-        assert!(gate.press('F'));
-        assert!(gate.held('F'));
+    fn the_gate_says_when_the_lobby_comes_or_goes() {
+        let mut gate = Gate::default();
         assert!(!gate.show(false));
-        assert!(gate.held('F'));
+        assert!(gate.show(true) && gate.showing());
+        assert!(!gate.show(true));
+        assert!(gate.show(false) && !gate.showing());
     }
 }

@@ -1,7 +1,7 @@
 use std::time::Instant;
-use glfw::Key;
+use rogue_reborn::binds::Action;
+use rogue_reborn::console::Console;
 use rogue_reborn::sim;
-use crate::overlay::Overlay;
 use crate::session::Session;
 use crate::state::{Pressed, Timing, Toggles};
 use crate::view::PlayerView;
@@ -26,7 +26,7 @@ pub struct FrameTicks {
 // The frame's time, the free view's movement, and the fixed ticks that feed the game. A key
 // press counts for the first tick only, and the latches clear after the ticks only if one ran.
 pub fn run_ticks(pass: TickPass, sim: &mut sim::Sim, session: &mut Session, toggles: &mut Toggles, timing: &mut Timing,
-                 overlay: &Overlay, pview: &mut PlayerView, pressed: &mut Pressed) -> FrameTicks {
+                 console: &Console<Toggles>, pview: &mut PlayerView, pressed: &mut Pressed) -> FrameTicks {
     let TickPass { me, base_speed } = pass;
     let mut shown;
     // Time since the previous step, measured here so it covers render and vsync
@@ -35,10 +35,10 @@ pub fn run_ticks(pass: TickPass, sim: &mut sim::Sim, session: &mut Session, togg
     timing.last_step = Instant::now();
     let step_dt = if timing.fixed_step { sim::TICK } else { real_dt };
 
-    // Free-fly: WASD moves the view (hold LeftShift to move faster)
+    // In free-fly, the movement keys move the view. +speed makes it faster.
     if !toggles.first_person && session.playback.is_none() {
         let mut speed = base_speed;
-        if overlay.gate.held(Key::LeftShift) {
+        if console.down(Action::Speed) {
             speed *= 5.0;
         }
         let right = pview.camera.get_right();
@@ -46,19 +46,19 @@ pub fn run_ticks(pass: TickPass, sim: &mut sim::Sim, session: &mut Session, togg
         let fwd_flat = [-yaw_rad.sin(), 0.0, -yaw_rad.cos()];
         // Desired horizontal displacement for this frame, in camera space
         let mut mv = [0.0f32; 2];
-        if overlay.gate.held(Key::W) {
+        if console.down(Action::Forward) {
             mv[0] += fwd_flat[0] * speed;
             mv[1] += fwd_flat[2] * speed;
         }
-        if overlay.gate.held(Key::S) {
+        if console.down(Action::Back) {
             mv[0] -= fwd_flat[0] * speed;
             mv[1] -= fwd_flat[2] * speed;
         }
-        if overlay.gate.held(Key::A) {
+        if console.down(Action::MoveLeft) {
             mv[0] -= (right[0] * speed) / 2.0;
             mv[1] -= (right[2] * speed) / 2.0;
         }
-        if overlay.gate.held(Key::D) {
+        if console.down(Action::MoveRight) {
             mv[0] += (right[0] * speed) / 2.0;
             mv[1] += (right[2] * speed) / 2.0;
         }
@@ -75,15 +75,15 @@ pub fn run_ticks(pass: TickPass, sim: &mut sim::Sim, session: &mut Session, togg
 
     // The game runs in fixed ticks, however fast the frames come
     let mut input = sim::Input {
-        forward: overlay.gate.held(Key::W),
-        back: overlay.gate.held(Key::S),
-        left: overlay.gate.held(Key::A),
-        right: overlay.gate.held(Key::D),
-        run: !pview.walk_held,
+        forward: console.down(Action::Forward),
+        back: console.down(Action::Back),
+        left: console.down(Action::MoveLeft),
+        right: console.down(Action::MoveRight),
+        run: !console.down(Action::Walk),
         crouch: pview.crouch_wanted,
-        peek_left: overlay.gate.held(Key::Q),
-        peek_right: overlay.gate.held(Key::E),
-        fire: pview.trigger,
+        peek_left: console.down(Action::PeekLeft),
+        peek_right: console.down(Action::PeekRight),
+        fire: console.down(Action::Attack),
         use_key: pressed.use_key,
         reload: pressed.reload,
         gun: pressed.gun,

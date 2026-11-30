@@ -461,10 +461,26 @@ impl Session {
         if release.is_some() {
             drop(release);
             let exe = std::env::current_exe().expect("cannot find the viewer to restart");
-            match std::process::Command::new(exe).args(std::env::args_os().skip(1)).spawn() {
+            match std::process::Command::new(exe).args(restart_args(std::env::args_os().skip(1), &args.once)).spawn() {
                 Ok(_) => {}
                 Err(e) => eprintln!("could not reload: {e}"),
             }
         }
+    }
+}
+
+// The command line for a restart, minus the words that should run only once (see Args::once)
+fn restart_args(words: impl Iterator<Item = std::ffi::OsString>, once: &[usize]) -> Vec<std::ffi::OsString> {
+    words.enumerate().filter(|(i, _)| !once.contains(i)).map(|(_, word)| word).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_restart_leaves_out_what_acts_once() {
+        let words = ["--name", "--exec", "--exec", "restart", "--keys", "F3:0", "--textured"].map(std::ffi::OsString::from);
+        assert_eq!(restart_args(words.into_iter(), &[2, 3, 4, 5]), ["--name", "--exec", "--textured"]);
     }
 }

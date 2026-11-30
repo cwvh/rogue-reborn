@@ -22,7 +22,7 @@ pub struct DebugReport<'a> {
     pub show_portals: bool,
     pub show_collisions: bool,
     /// How soft sprites are drawn (H cycles it, --sprite-mode starts it)
-    pub sprite_mode: u8,
+    pub sprite_mode: usize,
     /// The depth buffer's precision, which decides how close two surfaces can lie without fighting
     pub depth_bits: i32,
     pub fps: f32,
@@ -69,7 +69,7 @@ pub fn write_debug_dump(r: &DebugReport, rgb: &[u8], width: u32, height: u32, st
     writeln!(t, "args: {}", std::env::args().skip(1).collect::<Vec<_>>().join(" "))?;
     writeln!(t, "mode: {}{}", if r.first_person { "first person" } else { "free fly" }, if r.third_person { ", third person view" } else { "" })?;
     writeln!(t, "toggles: textured={} room_colors={} portals={} collisions={}", r.textured, r.room_debug, r.show_portals, r.show_collisions)?;
-    writeln!(t, "sprite mode: {} ({})", r.sprite_mode, crate::SPRITE_MODES[r.sprite_mode as usize % crate::SPRITE_MODES.len()])?;
+    writeln!(t, "sprite mode: {} ({})", r.sprite_mode, crate::SPRITE_MODES[r.sprite_mode % crate::SPRITE_MODES.len()])?;
     writeln!(t, "depth buffer: {} bits", r.depth_bits)?;
     writeln!(t, "frame: {:.1} fps, {:.2} ms render", r.fps, r.render_ms)?;
     writeln!(t)?;

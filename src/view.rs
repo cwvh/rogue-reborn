@@ -22,9 +22,6 @@ pub struct PlayerView {
     // Where the player stood a tick ago, to draw between ticks
     pub prev_feet: [f32; 3],
     pub was_free: bool,
-    pub trigger: bool,
-    // Right mouse button held: walk instead of the default run
-    pub walk_held: bool,
     // A blast leaves the player shaken (the view), dazzled (a white veil) and deafened (muffled sound)
     pub shake: f32,
     pub veil: f32,
@@ -60,8 +57,6 @@ impl PlayerView {
             player_hip_turn: 0.0,
             prev_feet: feet,
             was_free: false,
-            trigger: false,
-            walk_held: false,
             shake: 0.0,
             veil: 0.0,
             deaf: 0.0,
