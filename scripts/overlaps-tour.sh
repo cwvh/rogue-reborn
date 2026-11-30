@@ -22,8 +22,8 @@ done
 LIST="${LIST:-debug/overlaps.txt}"
 [ -f "$LIST" ] || { echo "no $LIST: run the overlaps example first (see examples/overlaps.rs)"; exit 1; }
 TARGET="${TARGET:-x86_64-pc-windows-gnu}"
-cargo build -q --release --target "$TARGET" --bin rr 2>&1 | grep -E "^error" -A6
-EXE="target/$TARGET/release/rr"
+cargo build -q --target "$TARGET" --bin rr 2>&1 | grep -E "^error" -A6
+EXE="target/$TARGET/debug/rr"
 [ -f "$EXE.exe" ] && EXE="$EXE.exe"
 
 # One line per view: level, rooms, what the audit says about it, and the game's arguments
@@ -38,10 +38,10 @@ VIEWS=$(awk -v level="$LEVEL" -v top="$TOP" '
     info = "rooms " pair ": " seen " crossings seen (" unlike " between different materials), " long " units long" portal
     next
   }
-  /cargo rr/ {
+  /cargo rdev/ {
     n++
     if (index(name, level) == 0 || (top > 0 && n > top)) next
-    args = $0; sub(/.*cargo rr /, "", args)
+    args = $0; sub(/.*cargo rdev /, "", args)
     print name "\t" info "\t" args
   }' "$LIST")
 TOTAL=$(printf '%s\n' "$VIEWS" | grep -c .)
@@ -54,7 +54,7 @@ while IFS=$'\t' read -r name info args; do
   [ "$i" -lt "$FIRST" ] && continue
   echo
   echo "[$i/$TOTAL] $name, $info"
-  echo "  cargo rr $args"
+  echo "  cargo rdev $args"
   # The game reads the keyboard through its window; keep it off the list being read here
   "$EXE" $args < /dev/null > /dev/null 2>&1
 done <<< "$VIEWS"

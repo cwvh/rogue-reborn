@@ -76,8 +76,8 @@ if [ "$host" = yes ] && [ "$window" = no ]; then
     echo "team-test.sh: --host needs your window, so not --no-window"; exit 2
 fi
 
-cargo build -q --release --target "$TARGET" --bins 2>&1 | grep -E "^error" -A6
-BIN="target/$TARGET/release"
+cargo build -q --target "$TARGET" --bins 2>&1 | grep -E "^error" -A6
+BIN="target/$TARGET/debug"
 EXE=""; [ -f "$BIN/rr.exe" ] && EXE=.exe
 OUT="${TMPDIR:-${TEMP:-/tmp}}/team-test"
 mkdir -p "$OUT"

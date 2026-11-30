@@ -58,7 +58,7 @@ Audio plays through the default output device. With none, sound is switched off 
 | `--screenshot FILE` | render a few frames, save a PNG and exit |
 
 The client has many more, listed in `src/args.rs` (animation, camera and weapon tweaks). The
-cargo aliases are in `.cargo/config.toml`: `cargo rr`, `cargo demo`, `cargo wtest` and
+cargo aliases are in `.cargo/config.toml`: `cargo rdev` (`cargo rrel` for release), `cargo demo`, `cargo wtest` and
 `cargo wcheck`.
 
 ## Controls in detail

@@ -47,8 +47,8 @@ esac
 case "$skill" in easy|normal|hard) ;; *) echo "mp.sh: --skill is easy, normal or hard"; exit 2 ;; esac
 if [ "$bots" -lt 0 ] || [ "$bots" -gt 7 ]; then echo "mp.sh: --bots is 0 to 7"; exit 2; fi
 
-cargo build -q --release --target "$TARGET" --bins 2>&1 | grep -E "^error" -A6
-BIN="target/$TARGET/release"
+cargo build -q --target "$TARGET" --bins 2>&1 | grep -E "^error" -A6
+BIN="target/$TARGET/debug"
 EXE=""; [ -f "$BIN/rr.exe" ] && EXE=.exe
 OUT="${TMPDIR:-${TEMP:-/tmp}}/mp"
 mkdir -p "$OUT"

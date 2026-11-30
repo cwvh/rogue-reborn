@@ -11,9 +11,9 @@ whole when standing well inside room 5. Within 40 units of portal pt05_06, or an
 room 6, the half of the spire on room 6's side of x = 32637 disappears.
 
 Reproduce (spire cut, standing in room 6):
-  cargo rr --map data/map/rm11/rm11.map --pos 32639.9,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured --portals
+  cargo rdev --map data/map/rm11/rm11.map --pos 32639.9,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured --portals
 Spire whole (room 5, 80 units from the portal):
-  cargo rr --map data/map/rm11/rm11.map --pos 32557.1,32832.0,-38143.8 --yaw -179.1 --pitch 21.6 --first-person --textured --portals
+  cargo rdev --map data/map/rm11/rm11.map --pos 32557.1,32832.0,-38143.8 --yaw -179.1 --pitch 21.6 --first-person --textured --portals
 (--pos takes z negated; map-space z is positive. Add --no-cull to see what should draw.)
 
 Geometry (map space):
@@ -50,7 +50,7 @@ does, the rectangle runs from the portal's far end to the edge of the screen, an
 is just outside it whatever the view's angle; an engine that clamps, drops or projects the
 corners behind the camera gets a rectangle that changes with the angle. With --portal-rects
 the spire's tip shows here, likely through room 1's copy of it.
-  cargo rr --map data/map/rm11/rm11.map --pos 32900,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured
+  cargo rdev --map data/map/rm11/rm11.map --pos 32900,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured
 
 
 A room's wall covering the doorway beyond the room in front (rm11)
@@ -66,9 +66,9 @@ stands in that doorway and covers part of the view into 120. One step into 119 i
 in the original too (debug/original-engine-rm11-stairs-2.png and -3.png).
 
 Reproduce:
-  cargo rr --map data/map/rm11/rm11.map --doors-open 1 --pos 29467.9,32932.0,-39542.9 --yaw 312.8 --pitch -5.0 --first-person --textured
+  cargo rdev --map data/map/rm11/rm11.map --doors-open 1 --pos 29467.9,32932.0,-39542.9 --yaw 312.8 --pitch -5.0 --first-person --textured
 Hidden (one step into 119):
-  cargo rr --map data/map/rm11/rm11.map --doors-open 1 --pos 29495.1,32932.0,-39551.7 --yaw -51.2 --pitch -2.9 --first-person --textured
+  cargo rdev --map data/map/rm11/rm11.map --doors-open 1 --pos 29495.1,32932.0,-39551.7 --yaw -51.2 --pitch -2.9 --first-person --textured
 Tests: visibility::tests::the_halls_wall_stands_inside_the_room_past_119 and
 the_room_past_the_next_doorway_is_left_to_the_depth_test; golden.sh scenarios p, q, w, aa.
 

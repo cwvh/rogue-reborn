@@ -51,11 +51,11 @@ You need Rust (a recent stable, edition 2024) and CMake, because GLFW is built f
 
 ```
 cargo demo                                          # citystreet_large, first person, 30 grenades, god mode
-cargo rr --level rm11                               # any level, any options
-cargo rr --list-levels                              # what is in data/map
+cargo rdev --level rm11                             # any level, any options
+cargo rdev --list-levels                            # what is in data/map
 ```
 
-Without the aliases: `cargo run --release --bin rr -- --level rm11`.
+Without the aliases: `cargo run --bin rr -- --level rm11`.
 
 | Input | Action |
 | --- | --- |

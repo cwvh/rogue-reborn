@@ -169,23 +169,23 @@ compare. `--pos` takes z negated. Status: OK, or what goes wrong.
 | 18 | rm08 206, in the doorway into 208, looking up at the roof over the door | | OK (fixed; golden ac) | |
 
 ```
-1  cargo rr --map data/map/rm08/rm08.map --pos 34202.9,32567.0,-29624.9 --yaw -28.1 --pitch -1.9 --first-person --textured
-2  cargo rr --map data/map/rm08/rm08.map --pos 34352.5,32567.0,-29911.0 --yaw -20.7 --pitch -1.2 --first-person --textured
-3  cargo rr --map data/map/rm08/rm08.map --pos 34610.2,32567.0,-30290.5 --yaw 34.6 --pitch 22.6 --first-person --textured
-4  cargo rr --map data/map/rm08/rm08.map --pos 34423.6,32567.0,-31061.1 --yaw 47.8 --pitch 40.6 --first-person --textured
-5  cargo rr --map data/map/rm08/rm08.map --pos 34368.0,32567.0,-29610.3 --yaw 329.4 --pitch -0.8 --first-person --textured
-6  cargo rr --map data/map/rm08/rm08.map --pos 34448.0,32567.0,-29726.5 --yaw 356.1 --pitch -10.9 --first-person --textured
-7  cargo rr --map data/map/rm08/rm08.map --pos 33136.0,32567.0,-30433.2 --yaw 352.5 --pitch 39.0 --first-person --textured
-8  cargo rr --map data/map/rm05/rm05.map --pos 36700.0,32783.2,-36300.0 --yaw -70.0 --pitch 0.0 --first-person --textured
-9  cargo rr --map data/map/rm05/rm05.map --spawn 13 --pos 37229.5,32932.0,-36546.5 --yaw -100.6 --pitch 52.0 --first-person --textured
-10 cargo rr --map data/map/rm11/rm11.map --doors-open 1 --pos 29467.9,32932.0,-39542.9 --yaw 312.8 --pitch -5.0 --first-person --textured
-11 cargo rr --map data/map/rm11/rm11.map --doors-open 1 --pos 29400.5,32932.0,-39432.1 --yaw -35.8 --pitch 2.7 --first-person --textured
-12 cargo rr --map data/map/rm11/rm11.map --pos 32639.9,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured
-14 cargo rr --map data/map/rm11/rm11.map --doors-open 1 --pos 29495.1,32932.0,-39551.7 --yaw -51.2 --pitch -2.9 --first-person --textured
-15 cargo rr --map data/map/rm02/rm02.map --pos 39365.4,32932.0,-30775.0 --yaw -58.0 --pitch 2.5 --first-person --textured
-16 cargo rr --map data/map/rm02/rm02.map --doors-open 1 --pos 28527.1,34372.0,-31874.0 --yaw -691.6 --pitch -10.3 --first-person --textured
-17 cargo rr --map data/map/rm08/rm08.map --pos 35561.5,32567.0,-31217.5 --yaw -17.4 --pitch 16.4 --first-person --textured --rooms
-18 cargo rr --map data/map/rm08/rm08.map --pos 35619.9,32567.0,-31889.9 --yaw 540.9 --pitch 76.7 --first-person --textured
+1  cargo rdev --map data/map/rm08/rm08.map --pos 34202.9,32567.0,-29624.9 --yaw -28.1 --pitch -1.9 --first-person --textured
+2  cargo rdev --map data/map/rm08/rm08.map --pos 34352.5,32567.0,-29911.0 --yaw -20.7 --pitch -1.2 --first-person --textured
+3  cargo rdev --map data/map/rm08/rm08.map --pos 34610.2,32567.0,-30290.5 --yaw 34.6 --pitch 22.6 --first-person --textured
+4  cargo rdev --map data/map/rm08/rm08.map --pos 34423.6,32567.0,-31061.1 --yaw 47.8 --pitch 40.6 --first-person --textured
+5  cargo rdev --map data/map/rm08/rm08.map --pos 34368.0,32567.0,-29610.3 --yaw 329.4 --pitch -0.8 --first-person --textured
+6  cargo rdev --map data/map/rm08/rm08.map --pos 34448.0,32567.0,-29726.5 --yaw 356.1 --pitch -10.9 --first-person --textured
+7  cargo rdev --map data/map/rm08/rm08.map --pos 33136.0,32567.0,-30433.2 --yaw 352.5 --pitch 39.0 --first-person --textured
+8  cargo rdev --map data/map/rm05/rm05.map --pos 36700.0,32783.2,-36300.0 --yaw -70.0 --pitch 0.0 --first-person --textured
+9  cargo rdev --map data/map/rm05/rm05.map --spawn 13 --pos 37229.5,32932.0,-36546.5 --yaw -100.6 --pitch 52.0 --first-person --textured
+10 cargo rdev --map data/map/rm11/rm11.map --doors-open 1 --pos 29467.9,32932.0,-39542.9 --yaw 312.8 --pitch -5.0 --first-person --textured
+11 cargo rdev --map data/map/rm11/rm11.map --doors-open 1 --pos 29400.5,32932.0,-39432.1 --yaw -35.8 --pitch 2.7 --first-person --textured
+12 cargo rdev --map data/map/rm11/rm11.map --pos 32639.9,32832.0,-38155.6 --yaw -170.8 --pitch 13.2 --first-person --textured
+14 cargo rdev --map data/map/rm11/rm11.map --doors-open 1 --pos 29495.1,32932.0,-39551.7 --yaw -51.2 --pitch -2.9 --first-person --textured
+15 cargo rdev --map data/map/rm02/rm02.map --pos 39365.4,32932.0,-30775.0 --yaw -58.0 --pitch 2.5 --first-person --textured
+16 cargo rdev --map data/map/rm02/rm02.map --doors-open 1 --pos 28527.1,34372.0,-31874.0 --yaw -691.6 --pitch -10.3 --first-person --textured
+17 cargo rdev --map data/map/rm08/rm08.map --pos 35561.5,32567.0,-31217.5 --yaw -17.4 --pitch 16.4 --first-person --textured --rooms
+18 cargo rdev --map data/map/rm08/rm08.map --pos 35619.9,32567.0,-31889.9 --yaw 540.9 --pitch 76.7 --first-person --textured
 ```
 
 View 17: the nook 209 between two stacks of crates is 280 high and open at the top (a second
@@ -308,10 +308,10 @@ Where two surfaces merely meet (a wall running into the ground), one arm of each
 the other. Where one eye sees three or four arms, one surface pokes through the other. (Arms
 seen from different eyes do not count: from inside the cellar you see its wall above and
 below the snow line, and from outside the snow, but no one sees both.) For each
-pair of rooms it prints a `cargo rr ... --no-cull` command for a view of it.
+pair of rooms it prints a `cargo rdev ... --no-cull` command for a view of it.
 
 ```
-cargo run --release --target x86_64-pc-windows-gnu --example overlaps -- rm11 [--all]
+cargo run --target x86_64-pc-windows-gnu --example overlaps -- rm11 [--all]
 ```
 
 Results over all 129 maps of several RS engine games (`debug/overlaps-all-games.txt`; a level

@@ -4,8 +4,8 @@
 #   scripts/gate.sh run DIR          # render into DIR/shots and DIR/golden (DIR must be empty)
 #   scripts/gate.sh compare BASE NEW # pass only if NEW matches BASE byte for byte
 #
-# Take BASE from the code before a change and NEW after it, with the same PROFILE (release by
-# default, or fast). Any failure prints why and exits 1. NEW is also checked by playing BASE's
+# Take BASE from the code before a change and NEW after it, with the same PROFILE (dev by
+# default, or release). Any failure prints why and exits 1. NEW is also checked by playing BASE's
 # recording back with the current build, which must run every tick and match. Needs the game
 # data (see the README) and the MinGW target on Windows. See common.sh for PROFILE and JOBS.
 # Needs bash (Git Bash on Windows; sh fails): bash scripts/gate.sh run target/gate/base

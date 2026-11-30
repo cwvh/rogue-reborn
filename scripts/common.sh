@@ -1,16 +1,16 @@
 # Shared by shots.sh, golden.sh, bench.sh and gate.sh (sourced, not run).
 #
-# PROFILE picks release (the default) or fast. TARGET picks the Rust target. NOBUILD=1 skips
+# PROFILE picks dev (the default) or release. TARGET picks the Rust target. NOBUILD=1 skips
 # the build (the gate builds once). JOBS is how many games run at a time.
 START_DIR="$PWD"
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 TARGET="${TARGET:-x86_64-pc-windows-gnu}"
-PROFILE="${PROFILE:-release}"
+PROFILE="${PROFILE:-dev}"
 JOBS="${JOBS:-4}"
 WIDTH="${WIDTH:-1280}"
 HEIGHT="${HEIGHT:-1024}"
-case "$PROFILE" in release|fast) ;; *) echo "PROFILE must be release or fast"; exit 1 ;; esac
-EXE="target/$TARGET/$PROFILE/rr"
+case "$PROFILE" in dev) OUT_DIR=debug ;; release) OUT_DIR=release ;; *) echo "PROFILE must be dev or release"; exit 1 ;; esac
+EXE="target/$TARGET/$OUT_DIR/rr"
 [ -f "$EXE.exe" ] && EXE="$EXE.exe"
 
 # A path as given from where the script was started, made absolute
@@ -19,7 +19,7 @@ absdir() { case "$1" in /*|?:*) echo "$1" ;; *) echo "$START_DIR/$1" ;; esac; }
 # Any build error stops the run: a stale exe must never be used
 build() {
   [ -n "$NOBUILD" ] || cargo build -q --profile "$PROFILE" --target "$TARGET" --bin rr || { echo "BUILD FAILED"; exit 1; }
-  EXE="target/$TARGET/$PROFILE/rr"
+  EXE="target/$TARGET/$OUT_DIR/rr"
   [ -f "$EXE.exe" ] && EXE="$EXE.exe"
   [ -f "$EXE" ] || { echo "no exe at $EXE"; exit 1; }
 }

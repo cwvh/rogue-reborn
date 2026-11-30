@@ -773,7 +773,7 @@ fn report(name: &str, level: &map::Map, opts: &Options) {
             let yaw = (-d[0]).atan2(d[2]).to_degrees();
             // Seen as the default drawing sees it, with the doors open; else with every room drawn
             let mode = if opts.rects { "--doors-open 1" } else if opts.cull { "--no-cull" } else { "--no-cull --no-cull-backs" };
-            println!("        cargo rr --level {name} --pos {:.0},{:.0},{:.0} --yaw {yaw:.1} --pitch {pitch:.1} --first-person --textured {mode}", eye[0], eye[1], -eye[2]);
+            println!("        cargo rdev --level {name} --pos {:.0},{:.0},{:.0} --yaw {yaw:.1} --pitch {pitch:.1} --first-person --textured {mode}", eye[0], eye[1], -eye[2]);
         }
     }
 }
