@@ -133,7 +133,7 @@ pub fn parse_gamma(value: Option<&str>) -> f32 {
 }
 
 pub fn parse_args() -> Args {
-    let mut args = Args { gamma: 1.0, ..Args::default() };
+    let mut args = Args { gamma: 1.0, first_person: true, textured: true, ..Args::default() };
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -173,6 +173,7 @@ pub fn parse_args() -> Args {
             "--yaw" => args.yaw = it.next().and_then(|v| v.parse().ok()),
             "--pitch" => args.pitch = it.next().and_then(|v| v.parse().ok()),
             "--textured" => args.textured = true,
+            "--wireframe" => args.textured = false,
             "--portals" => args.portals = true,
             "--collisions" => args.collisions = true,
             "--sprite-mode" => args.sprite_mode = it.next().and_then(|v| v.parse().ok()).unwrap_or(0),
@@ -244,14 +245,16 @@ pub fn parse_args() -> Args {
             "--gamma" => args.gamma = parse_gamma(it.next().as_deref()),
             "--flat-light" => args.flat_light = true,
             "--first-person" => args.first_person = true,
+            "--free-fly" => args.first_person = false,
             "--god" => args.god = true,
             "--cinematic" => args.cinematic = true,
-            "--walk" => {
-                args.walk = it.next().and_then(|v| v.parse().ok());
-                args.first_person = true;
-            }
+            "--walk" => args.walk = it.next().and_then(|v| v.parse().ok()),
             other => eprintln!("ignoring unknown argument: {other}"),
         }
+    }
+    // A walk needs the player's body, even with --free-fly
+    if args.walk.is_some() {
+        args.first_person = true;
     }
     args
 }

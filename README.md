@@ -51,11 +51,11 @@ You need Rust (a recent stable, edition 2024) and CMake, because GLFW is built f
 
 ```
 cargo demo                                          # citystreet_large, first person, 30 grenades, god mode
-cargo rr --level rm11 --first-person --textured     # any level, any options
+cargo rr --level rm11                               # any level, any options
 cargo rr --list-levels                              # what is in data/map
 ```
 
-Without the aliases: `cargo run --release --bin rr -- --first-person --textured`.
+Without the aliases: `cargo run --release --bin rr -- --level rm11`.
 
 | Input | Action |
 | --- | --- |
@@ -83,8 +83,8 @@ Without the aliases: `cargo run --release --bin rr -- --first-person --textured`
 ## Multiplayer
 
 ```
-rr --host --level citystreet_large --name NAME --first-person --textured
-rr --connect HOST:27960 --side blue --name NAME --first-person --textured
+rr --host --level citystreet_large --name NAME
+rr --connect HOST:27960 --side blue --name NAME
 rrsrv --level citystreet_large --teams --rounds        # a dedicated server
 ```
 

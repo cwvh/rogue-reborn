@@ -1,17 +1,17 @@
 # Shortcuts for building on Windows with MinGW (w64devkit). The default MSVC target
 # needs Visual Studio just to build GLFW with CMake, so these use the GNU target.
 #
-#   cargo rr --level rm11 --first-person --textured
+#   cargo rr --level rm11
 #   cargo wtest
 #   cargo wcheck
 [alias]
 rr = "run --release --target x86_64-pc-windows-gnu --bin rr --"
 rf = "run --profile fast --target x86_64-pc-windows-gnu --bin rr --"
 rr0 = "run --target x86_64-pc-windows-gnu --bin rr --"
-wireframe = "rr"
+wireframe = "rr --wireframe"
 wtest = "test --target x86_64-pc-windows-gnu"
 wcheck = "check --target x86_64-pc-windows-gnu --all-targets"
-demo = "run --release --target x86_64-pc-windows-gnu --bin rr -- --level citystreet_large --first-person --textured --spawn 1 --grenades 30 --god"
+demo = "run --release --target x86_64-pc-windows-gnu --bin rr -- --level citystreet_large --spawn 1 --grenades 30 --god"
 
 # CMake picks its "MSYS Makefiles" generator when a `sh` is on PATH, and w64devkit's `sh`
 # cannot resolve the /C/... paths it writes, so GLFW's build fails ("cmake.exe: not found").

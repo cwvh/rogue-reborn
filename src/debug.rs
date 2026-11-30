@@ -118,7 +118,7 @@ pub fn write_debug_dump(r: &DebugReport, rgb: &[u8], width: u32, height: u32, st
     // `--pos` takes the camera's own coordinates, with Z negated
     let mut repro = format!("cargo rr --map {} --pos {:.1},{:.1},{:.1} --yaw {:.1} --pitch {:.1}",
         r.map_path.display(), r.eye[0], r.eye[1], -r.eye[2], r.yaw, r.pitch);
-    for (on, flag) in [(!r.culling, "--no-cull"), (r.portal_paths, "--portal-paths"), (r.first_person, "--first-person"), (r.textured, "--textured"), (r.room_debug, "--rooms"), (r.show_portals, "--portals"), (r.show_collisions, "--collisions")] {
+    for (on, flag) in [(!r.culling, "--no-cull"), (r.portal_paths, "--portal-paths"), (!r.first_person, "--free-fly"), (!r.textured, "--wireframe"), (r.room_debug, "--rooms"), (r.show_portals, "--portals"), (r.show_collisions, "--collisions")] {
         if on {
             repro.push(' ');
             repro.push_str(flag);
