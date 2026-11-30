@@ -37,3 +37,7 @@ pub mod gfcm;
 pub mod ui;
 pub mod lobby;
 pub mod results;
+pub mod command;
+pub mod binds;
+pub mod cvar;
+pub mod console;
