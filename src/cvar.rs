@@ -164,14 +164,16 @@ impl<T> Cvars<T> {
                 _ => None,
             }
             .map(Value::Bool),
-            Kind::Int { count, .. } => text.parse::<usize>().ok().filter(|v| *v < count(t)).map(Value::Int),
+            // An int's range can depend on the map, so set checks it. A key bound on one map
+            // then still works on another.
+            Kind::Int { .. } => text.parse::<usize>().ok().map(Value::Int),
             Kind::Float { .. } => text.parse::<f32>().ok().map(Value::Float).filter(|v| fits(&c.kind, t, *v)),
         };
         value.ok_or_else(|| c.refuse(t, text))
     }
 
-    // Checks the value again, since an int's range can shrink after a binding stored it. Runs
-    // the hook only if the value changed.
+    // Checks the value's range, which parse leaves to it for an int. Runs the hook only if the
+    // value changed.
     pub fn set(&self, id: CvarId, t: &mut T, value: Value, out: &mut Vec<String>) -> Result<(), String> {
         let c = self.get(id);
         if !fits(&c.kind, t, value) {

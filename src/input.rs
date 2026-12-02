@@ -1,5 +1,6 @@
 use glfw::{CursorMode, WindowEvent};
 use rogue_reborn::binds::{Action, Input};
+use rogue_reborn::config::ConfigFile;
 use rogue_reborn::console::{ClientCommand, Console, Target};
 use rogue_reborn::net::client::Status;
 use rogue_reborn::prompt::{self, Prompt};
@@ -24,6 +25,7 @@ pub struct InputPass<'a> {
 pub struct Controls<'a> {
     pub console: &'a mut Console<Toggles>,
     pub prompt: &'a mut Prompt,
+    pub config: &'a mut ConfigFile,
     pub toggles: &'a mut Toggles,
     pub pview: &'a mut PlayerView,
     pub pressed: &'a mut Pressed,
@@ -70,7 +72,7 @@ impl Controls<'_> {
     }
 
     fn perform(&mut self, command: ClientCommand, out: &mut Vec<String>) {
-        let Controls { toggles, pview, pressed, session, window, .. } = self;
+        let Controls { console, config, toggles, pview, pressed, session, window, .. } = self;
         match command {
             ClientCommand::ToggleCrouch => pview.crouch_wanted = !pview.crouch_wanted,
             ClientCommand::Use => pressed.use_key = true,
@@ -103,7 +105,7 @@ impl Controls<'_> {
                     out.push(format!("marked this moment in the recording, {now:.1} s in"));
                 }
             }
-            ClientCommand::WriteConfig => out.push("saving the config is not built yet".to_string()),
+            ClientCommand::WriteConfig => config.save(console, toggles, out),
         }
     }
 }

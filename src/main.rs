@@ -24,7 +24,8 @@ use std::collections::HashMap;
 use std::time::Instant;
 use glfw::{Context, CursorMode};
 use rogue_reborn::motion::MOTION_FPS;
-use rogue_reborn::{sim, casings};
+use rogue_reborn::{sim, casings, config};
+use rogue_reborn::config::ConfigFile;
 use rogue_reborn::net::client::Status;
 use rogue_reborn::sim::movement::{Movement, animation_pace, hip_turn, movement_from_keys};
 use crate::args::parse_args;
@@ -79,6 +80,22 @@ fn main() {
     let mut toggles = Toggles::new(&args, level.planning_levels.levels.len());
     let mut console = crate::state::console(&mut toggles);
     let mut prompt = rogue_reborn::prompt::Prompt::default();
+    // The player's bindings and settings. A hidden run uses the defaults unless --config gives
+    // it a file, so it cannot change the player's file. The --exec lines come after, and their
+    // changes are saved like any other.
+    let hidden = args.screenshot.is_some() || args.dump;
+    let path = match &args.config {
+        Some(path) => Ok(path.clone()),
+        None if hidden => Err("a --screenshot or --dump run uses the defaults unless --config names a file".to_string()),
+        None => config::default_path(),
+    };
+    let mut config = ConfigFile::new(path);
+    let mut out = Vec::new();
+    config.load(&mut console, &mut toggles, &mut out);
+    for line in out {
+        eprintln!("{line}");
+        prompt.print(line);
+    }
     let last_step = Instant::now();
     let level_draw = LevelDraw::new(&level, &sim, &session.map_num, &session.map_path, args.demo);
     let mut pressed = Pressed::default();
@@ -87,7 +104,7 @@ fn main() {
     let scripted = args.walk.is_some() || ((!args.keys.is_empty() || !args.typed.is_empty()) && session.net.is_none());
     let mut timing = Timing::new(scripted || (session.playback.is_some() && args.screenshot.is_some()), last_step);
     for line in &args.exec {
-        Controls { console: &mut console, prompt: &mut prompt, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window }.run(line);
+        Controls { console: &mut console, prompt: &mut prompt, config: &mut config, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window }.run(line);
     }
     let team_game = session.joined.as_ref().is_some_and(|s| s.bases.iter().all(|b| !b.is_empty()));
     let player_ejector = assets.weapon_def.as_ref().and_then(casings::Ejector::of);
@@ -95,7 +112,7 @@ fn main() {
     let base_speed = 7.5;
 
     while !window.should_close() {
-        let mut controls = Controls { console: &mut console, prompt: &mut prompt, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window };
+        let mut controls = Controls { console: &mut console, prompt: &mut prompt, config: &mut config, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window };
         poll_window(InputPass { args: &args, base_speed }, &mut glfw, &events, &mut overlay, &mut scene, &mut controls);
         script_presses(&args, &timing, base_speed, &mut overlay, &mut controls);
         script_keys(&args, &sim, me, &timing, &overlay, &mut controls);
@@ -284,6 +301,12 @@ fn main() {
         }
     }
 
+    // A clean exit or a restart saves what changed. A hidden run does not save on exit.
+    if !hidden && config.unsaved(&console, &mut toggles) {
+        let mut out = Vec::new();
+        config.save(&console, &mut toggles, &mut out);
+        out.iter().for_each(|line| println!("{line}"));
+    }
     // Let go of the window and the sound device first when restarting, so the new one has them to itself
     let release = if toggles.reload { Some((window, audio.sound)) } else { None };
     session.finish(&args, &sim, release);

@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn a_restart_leaves_out_what_acts_once() {
-        let words = ["--name", "--exec", "--exec", "restart", "--keys", "F3:0", "--textured"].map(std::ffi::OsString::from);
-        assert_eq!(restart_args(words.into_iter(), &[2, 3, 4, 5]), ["--name", "--exec", "--textured"]);
+        let words = ["--name", "--exec", "--exec", "restart", "--keys", "F3:0", "--config", "my.cfg"].map(std::ffi::OsString::from);
+        assert_eq!(restart_args(words.into_iter(), &[2, 3, 4, 5]), ["--name", "--exec", "--config", "my.cfg"]);
     }
 }

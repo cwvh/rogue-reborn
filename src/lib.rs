@@ -42,3 +42,4 @@ pub mod binds;
 pub mod cvar;
 pub mod console;
 pub mod prompt;
+pub mod config;

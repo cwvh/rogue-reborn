@@ -4,6 +4,8 @@
 //! press is just a match. Commands that act on the game, such as reload or restart, come back
 //! as a `ClientCommand` for the game to carry out.
 
+use std::fmt::Write;
+
 use crate::binds::{Action, DEFAULT_BINDS, Holds, Input};
 use crate::command::{quote, tokenize};
 use crate::cvar::{Cvar, CvarId, Cvars, Value};
@@ -39,6 +41,7 @@ pub enum Target {
     Help,
 }
 
+#[derive(Clone)]
 pub struct Bindings {
     keys: [Option<Target>; Input::COUNT],
 }
@@ -147,9 +150,15 @@ enum Line<'a> {
     HelpOn(&'a str),
 }
 
+// The first lines of a saved config
+const CONFIG_HEADER: &str = "// The bindings and settings that differ from the defaults.\n\
+    // Saving rewrites this file, so comments added here are lost.\n";
+
 pub struct Console<T> {
     cvars: Cvars<T>,
     binds: Bindings,
+    // The bindings install_defaults made, to save only what differs from them
+    defaults: Bindings,
     holds: Holds,
     // The keys that are down. A key only acts when freshly pressed.
     down: [bool; Input::COUNT],
@@ -157,7 +166,7 @@ pub struct Console<T> {
 
 impl<T> Default for Console<T> {
     fn default() -> Self {
-        Console { cvars: Cvars::default(), binds: Bindings::default(), holds: Holds::default(), down: [false; Input::COUNT] }
+        Console { cvars: Cvars::default(), binds: Bindings::default(), defaults: Bindings::default(), holds: Holds::default(), down: [false; Input::COUNT] }
     }
 }
 
@@ -186,6 +195,32 @@ impl<T> Console<T> {
                 out.push(format!("default {line:?}: {e}"));
             }
         }
+        self.defaults = self.binds.clone();
+    }
+
+    // Writes the bindings and saved settings that differ from their defaults, as lines that
+    // load back to the same state. Bindings come in key order, then settings in the order they
+    // were added.
+    pub fn config(&self, t: &mut T) -> String {
+        let mut text = String::from(CONFIG_HEADER);
+        for &input in Input::ALL {
+            let now = self.binds.get(input);
+            if now == self.defaults.get(input) {
+                continue;
+            }
+            // Writing to a String cannot fail
+            let _ = match now {
+                Some(target) => writeln!(text, "{}", self.bind_line(input, target)),
+                None => writeln!(text, "unbind {}", input.name()),
+            };
+        }
+        for c in self.cvars.iter().filter(|c| c.archived) {
+            let now = c.current(t);
+            if now != c.default() {
+                let _ = writeln!(text, "{} {}", c.name, quote(&now.to_string()));
+            }
+        }
+        text
     }
 
     // Runs a line typed at the prompt. Its output goes to out.
@@ -604,6 +639,21 @@ mod tests {
     }
 
     #[test]
+    fn a_binding_to_a_planning_level_loads_on_a_map_without_it() {
+        let (mut c, mut g) = console();
+        assert!(load(&mut c, &mut g, "bind F10 \"r_planlevel 1\"\n", "config.cfg").is_empty());
+        assert!(c.config(&mut g).contains("bind F10 \"r_planlevel 1\""));
+        let mut out = Vec::new();
+        c.press(&mut g, Input::F10, &mut out);
+        assert!(out[0].contains("cannot be"), "{out:?}");
+        // On a map with two levels the same key works
+        g.levels = 2;
+        c.release(Input::F10);
+        c.press(&mut g, Input::F10, &mut out);
+        assert_eq!(g.planlevel, 1);
+    }
+
+    #[test]
     fn bad_input_changes_nothing() {
         let (mut c, mut g) = console();
         let before = run(&mut c, &mut g, "bindlist").0;
@@ -831,6 +881,28 @@ mod tests {
     fn cvar_clashing_with_a_command_is_a_bug() {
         let (mut c, _) = console();
         c.add_cvar(Cvar::bool("restart", "clash", false, |g: &mut Game| &mut g.blink));
+    }
+
+    #[test]
+    fn a_config_holds_only_the_changes_and_loads_back() {
+        let (mut c, mut g) = console();
+        assert_eq!(c.config(&mut g), CONFIG_HEADER);
+        run(&mut c, &mut g, "bind UPARROW +forward");
+        run(&mut c, &mut g, "unbind R");
+        run(&mut c, &mut g, "bind K \"sensitivity 0.25\"");
+        run(&mut c, &mut g, "bind W +forward");
+        run(&mut c, &mut g, "sensitivity 0.2");
+        // Only saved settings are written
+        run(&mut c, &mut g, "r_sky 1");
+        let text = c.config(&mut g);
+        assert_eq!(text, format!("{CONFIG_HEADER}bind K \"sensitivity 0.25\"\nunbind R\nbind UPARROW +forward\nsensitivity 0.2\n"));
+        let (mut d, mut h) = console();
+        assert!(load(&mut d, &mut h, &text, "config.cfg").is_empty());
+        assert_eq!(run(&mut d, &mut h, "bindlist").0, run(&mut c, &mut g, "bindlist").0);
+        assert_eq!(h.sensitivity, 0.2);
+        assert_eq!(d.config(&mut h), text);
+        run(&mut c, &mut g, "binddefaults");
+        assert_eq!(c.config(&mut g), format!("{CONFIG_HEADER}sensitivity 0.2\n"));
     }
 
     #[test]

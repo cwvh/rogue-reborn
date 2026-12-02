@@ -128,6 +128,8 @@ pub struct Args {
     pub typed: Vec<(u32, String)>,
     // Console lines to run at startup (--exec)
     pub exec: Vec<String>,
+    // The config file to load and save in place of the usual one (--config)
+    pub config: Option<PathBuf>,
     // Positions of the --exec, --keys and --type words. A restart drops them so they run only
     // once.
     pub once: Vec<usize>,
@@ -317,6 +319,14 @@ fn parse(words: impl Iterator<Item = String>) -> Args {
                 args.exec.extend(it.next());
                 args.once.extend(at..it.taken);
             }
+            // Without its file, the player's own config would be used in its place
+            "--config" => match it.next() {
+                Some(path) => args.config = Some(PathBuf::from(path)),
+                None => {
+                    eprintln!("--config expects a file");
+                    std::process::exit(2);
+                }
+            },
             "--type" => {
                 let at = it.taken - 1;
                 let word = it.next().unwrap_or_default();
