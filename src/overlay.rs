@@ -184,10 +184,11 @@ impl Overlay {
         render_ms
     }
 
-    pub fn draw_lobby(&mut self, session: &mut Session, sim: &sim::Sim, me: usize, game_time: f32, window: &glfw::Window) {
+    // Draws the lobby or the results over the whole window. Feeds the chat, which notes what
+    // happens all game long. What is clicked and said is sent with the next tick. While the
+    // console is open, the lobby does not see the pointer.
+    pub fn draw_lobby(&mut self, session: &mut Session, sim: &sim::Sim, me: usize, game_time: f32, window: &glfw::Window, console_open: bool) {
         let overlay = self;
-        // The lobby or the results, over the whole window, and the chat, which notes what
-        // happens all game long. What is clicked and said is sent with the next tick.
         if let Some((client, _)) = session.net.as_mut().filter(|(c, _)| c.status == Status::Connected && c.snapshots > 0) {
             let players: Vec<lobby::Player> = sim.players.iter().enumerate().filter(|(_, p)| p.active)
                 .map(|(i, p)| lobby::Player { slot: i, joined: p.joined, side: p.side, name: client.name_of(i) })
@@ -204,7 +205,7 @@ impl Overlay {
                 let (fw, fh) = window.get_framebuffer_size();
                 let (ww, wh) = window.get_size();
                 let (cx, cy) = window.get_cursor_pos();
-                let at = Canvas::fit([fw as f32, fh as f32]).pointer([cx, cy], [ww, wh], [fw, fh]);
+                let at = if console_open { [-1.0, -1.0] } else { Canvas::fit([fw as f32, fh as f32]).pointer([cx, cy], [ww, wh], [fw, fh]) };
                 overlay.ui.begin(Pointer { at, down: overlay.pointer_down, wheel: std::mem::take(&mut overlay.wheel) }, client.session.generation);
                 match client.results.as_ref().filter(|_| client.round.phase == Phase::Debrief) {
                     Some(table) => {

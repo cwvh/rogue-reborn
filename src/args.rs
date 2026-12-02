@@ -124,13 +124,16 @@ pub struct Args {
     pub walk: Option<u32>,
     // Keys to press and release on given frames (--keys)
     pub keys: Vec<(Input, u32, Option<u32>)>,
+    // Text to type on given frames (--type FRAME:TEXT)
+    pub typed: Vec<(u32, String)>,
     // Console lines to run at startup (--exec)
     pub exec: Vec<String>,
-    // Positions of the --exec and --keys words. A restart drops them so they run only once.
+    // Positions of the --exec, --keys and --type words. A restart drops them so they run only
+    // once.
     pub once: Vec<usize>,
 }
 
-// Counts the words taken, so that --exec and --keys can record their positions
+// Counts the words taken, so that --exec, --keys and --type can record their positions
 struct Words<I> {
     words: I,
     taken: usize,
@@ -314,6 +317,15 @@ fn parse(words: impl Iterator<Item = String>) -> Args {
                 args.exec.extend(it.next());
                 args.once.extend(at..it.taken);
             }
+            "--type" => {
+                let at = it.taken - 1;
+                let word = it.next().unwrap_or_default();
+                match word.split_once(':').and_then(|(frame, text)| Some((frame.parse().ok()?, text.to_string()))) {
+                    Some(typed) => args.typed.push(typed),
+                    None => eprintln!("--type expects FRAME:TEXT, not {word:?}"),
+                }
+                args.once.extend(at..it.taken);
+            }
             other => eprintln!("ignoring unknown argument: {other}"),
         }
     }
@@ -346,11 +358,12 @@ mod tests {
 
     #[test]
     fn the_words_that_act_once_are_found_where_they_are_options() {
-        let words = ["--name", "--exec", "--host", "--exec", "restart", "--keys", "F3:0", "--textured"];
+        let words = ["--name", "--exec", "--host", "--exec", "restart", "--keys", "F3:0", "--textured", "--type", "9:bind K \"toggle r_sky\""];
         let args = parse(words.iter().map(|w| w.to_string()));
         assert_eq!(args.name.as_deref(), Some("--exec"));
         assert!(args.host);
         assert_eq!(args.exec, ["restart"]);
-        assert_eq!(args.once, [3, 4, 5, 6]);
+        assert_eq!(args.typed, [(9, "bind K \"toggle r_sky\"".to_string())]);
+        assert_eq!(args.once, [3, 4, 5, 6, 8, 9]);
     }
 }

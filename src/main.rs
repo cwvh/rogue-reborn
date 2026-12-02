@@ -2,6 +2,7 @@ mod args;
 mod audio;
 mod camera;
 mod capture;
+mod console_draw;
 mod debug;
 mod events;
 mod frame;
@@ -35,6 +36,7 @@ use crate::render::world::{WorldPass, draw_world};
 use crate::render::window;
 use crate::audio::Audio;
 use crate::capture::{CapturePass, capture_frame};
+use crate::console_draw::draw_console;
 use crate::input::{Controls, InputPass, poll_window, script_keys, script_presses};
 use crate::frame::{FrameTicks, TickPass, run_ticks};
 use crate::events::{EventPass, handle_events};
@@ -76,15 +78,16 @@ fn main() {
     let mut textures = HashMap::new();
     let mut toggles = Toggles::new(&args, level.planning_levels.levels.len());
     let mut console = crate::state::console(&mut toggles);
+    let mut prompt = rogue_reborn::prompt::Prompt::default();
     let last_step = Instant::now();
     let level_draw = LevelDraw::new(&level, &sim, &session.map_num, &session.map_path, args.demo);
     let mut pressed = Pressed::default();
     let mut audio = Audio::new(&args, &session.map_path);
     // A scripted run, or a replay, takes one tick a frame instead of keeping time
-    let scripted = args.walk.is_some() || (!args.keys.is_empty() && session.net.is_none());
+    let scripted = args.walk.is_some() || ((!args.keys.is_empty() || !args.typed.is_empty()) && session.net.is_none());
     let mut timing = Timing::new(scripted || (session.playback.is_some() && args.screenshot.is_some()), last_step);
     for line in &args.exec {
-        Controls { console: &mut console, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window }.run(line);
+        Controls { console: &mut console, prompt: &mut prompt, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window }.run(line);
     }
     let team_game = session.joined.as_ref().is_some_and(|s| s.bases.iter().all(|b| !b.is_empty()));
     let player_ejector = assets.weapon_def.as_ref().and_then(casings::Ejector::of);
@@ -92,9 +95,9 @@ fn main() {
     let base_speed = 7.5;
 
     while !window.should_close() {
-        let mut controls = Controls { console: &mut console, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window };
+        let mut controls = Controls { console: &mut console, prompt: &mut prompt, toggles: &mut toggles, pview: &mut pview, pressed: &mut pressed, session: &mut session, window: &mut window };
         poll_window(InputPass { args: &args, base_speed }, &mut glfw, &events, &mut overlay, &mut scene, &mut controls);
-        script_presses(&args, &timing, &overlay, &mut controls);
+        script_presses(&args, &timing, base_speed, &mut overlay, &mut controls);
         script_keys(&args, &sim, me, &timing, &overlay, &mut controls);
 
         let ticked = run_ticks(TickPass { me, base_speed }, &mut sim, &mut session, &mut toggles, &mut timing, &console, &mut pview, &mut pressed);
@@ -249,8 +252,12 @@ fn main() {
         let hud = HudPass { args: &args, level: &level, sim: &sim, me, game_time, w, h, fps, render_time, watch_pose, current_rooms: &current_rooms, drawn_rooms: &drawn.drawn_rooms };
         let render_ms = overlay.draw_hud_and_debug(hud, &toggles, &timing, &pview, &session);
 
-        // The lobby, the results and the chat, over the game
-        overlay.draw_lobby(&mut session, &sim, me, game_time, &window);
+        // The lobby, the results and the chat, over the game, and the console over all
+        overlay.draw_lobby(&mut session, &sim, me, game_time, &window, prompt.is_open());
+        if prompt.is_open() {
+            let (fw, fh) = window.get_framebuffer_size();
+            draw_console(&prompt, &overlay.ui, &overlay.ui_gl, [fw, fh]);
+        }
 
         // F2: a screenshot and a text log of where the player is and what they see, the
         // screenshot mode's capture, and the benchmark's timing

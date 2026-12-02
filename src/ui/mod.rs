@@ -306,6 +306,12 @@ impl Ui {
         std::mem::take(&mut self.draws)
     }
 
+    // Forgets a press that has not been let go yet, so that letting go clicks nothing
+    pub fn cancel(&mut self) {
+        self.pressed = None;
+        self.was_down = false;
+    }
+
     pub fn pointer(&self) -> Pointer {
         self.pointer
     }

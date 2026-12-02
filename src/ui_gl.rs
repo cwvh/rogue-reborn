@@ -47,64 +47,49 @@ impl UiGl {
 
     /// Draw a frame of the UI over the whole framebuffer
     pub fn draw(&self, ui: &Ui, draws: &[Draw], framebuffer: [i32; 2]) {
-        let canvas = Canvas::fit([framebuffer[0] as f32, framebuffer[1] as f32]);
         unsafe {
-            glViewport(0, 0, framebuffer[0], framebuffer[1]);
             glClearColor(0.0, 0.0, 0.0, 1.0);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            glMatrixMode(GL_PROJECTION);
-            glLoadIdentity();
-            // Down the screen as the canvas goes
-            ortho_2d(0.0, framebuffer[0].max(1) as f32, framebuffer[1].max(1) as f32, 0.0);
-            glMatrixMode(GL_MODELVIEW);
-            glLoadIdentity();
-            glTranslatef(canvas.offset[0], canvas.offset[1], 0.0);
-            glScalef(canvas.scale, canvas.scale, 1.0);
-            glDisable(GL_DEPTH_TEST);
-            glDisable(GL_CULL_FACE);
-            // The level may be drawn in lines; the 3D view sets its own each frame
-            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-            glEnable(GL_BLEND);
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            for d in draws {
-                match d {
-                    Draw::Fill { rect, color } => fill(*rect, *color),
-                    Draw::Frame { rect, color } => {
-                        let Rect { x, y, w, h } = *rect;
-                        for edge in [Rect::new(x, y, w, 1.0), Rect::new(x, y + h - 1.0, w, 1.0), Rect::new(x, y, 1.0, h), Rect::new(x + w - 1.0, y, 1.0, h)] {
-                            fill(edge, *color);
-                        }
-                    }
-                    Draw::Art { art, state, rect, fallback } => match self.art.get(art) {
-                        Some(&(id, [_, height])) => {
-                            let states = art.file().1 as f32;
-                            // Half a pixel in from each edge, so that the states either side do
-                            // not bleed in
-                            let half = 0.5 / height as f32;
-                            let (v0, v1) = (*state as f32 / states + half, (*state + 1) as f32 / states - half);
-                            textured(id, *rect, [0.0, v0, 1.0, v1], [1.0; 4]);
-                        }
-                        None => fill(*rect, *fallback),
-                    },
-                    // The texture repeats, so its coordinates run on past 1
-                    Draw::Tile { art, rect, fallback } => match self.art.get(art) {
-                        Some(&(id, [w, h])) => textured(id, *rect, [0.0, 0.0, rect.w / w as f32, rect.h / h as f32], [1.0; 4]),
-                        None => fill(*rect, *fallback),
-                    },
-                    Draw::Text { text, font, at, color } => {
-                        let (f, tex) = match font {
-                            FontId::Text => (&ui.text, self.text),
-                            FontId::Big => (&ui.big, self.big),
-                        };
-                        self.text(f, tex, text, *at, *color);
+        }
+        begin(framebuffer);
+        for d in draws {
+            match d {
+                Draw::Fill { rect, color } => fill(*rect, *color),
+                Draw::Frame { rect, color } => {
+                    let Rect { x, y, w, h } = *rect;
+                    for edge in [Rect::new(x, y, w, 1.0), Rect::new(x, y + h - 1.0, w, 1.0), Rect::new(x, y, 1.0, h), Rect::new(x + w - 1.0, y, 1.0, h)] {
+                        fill(edge, *color);
                     }
                 }
+                Draw::Art { art, state, rect, fallback } => match self.art.get(art) {
+                    Some(&(id, [_, height])) => {
+                        let states = art.file().1 as f32;
+                        // Half a pixel in from each edge, so that the states either side do
+                        // not bleed in
+                        let half = 0.5 / height as f32;
+                        let (v0, v1) = (*state as f32 / states + half, (*state + 1) as f32 / states - half);
+                        textured(id, *rect, [0.0, v0, 1.0, v1], [1.0; 4]);
+                    }
+                    None => fill(*rect, *fallback),
+                },
+                // The texture repeats, so its coordinates run on past 1
+                Draw::Tile { art, rect, fallback } => match self.art.get(art) {
+                    Some(&(id, [w, h])) => textured(id, *rect, [0.0, 0.0, rect.w / w as f32, rect.h / h as f32], [1.0; 4]),
+                    None => fill(*rect, *fallback),
+                },
+                Draw::Text { text, font, at, color } => self.write(ui, *font, text, *at, *color),
             }
-            glDisable(GL_BLEND);
-            glDisable(GL_TEXTURE_2D);
-            glEnable(GL_DEPTH_TEST);
-            glColor4f(1.0, 1.0, 1.0, 1.0);
         }
+        end();
+    }
+
+    /// Text whose top left is at `at` on the canvas. Call it between `begin` and `end`.
+    pub fn write(&self, ui: &Ui, font: FontId, text: &str, at: [f32; 2], color: Color) {
+        let (f, tex) = match font {
+            FontId::Text => (&ui.text, self.text),
+            FontId::Big => (&ui.big, self.big),
+        };
+        self.text(f, tex, text, at, color);
     }
 
     fn text(&self, font: &Font, tex: Option<u32>, text: &str, at: [f32; 2], color: Color) {
@@ -138,7 +123,38 @@ impl UiGl {
     }
 }
 
-fn fill(rect: Rect, color: Color) {
+/// Sets up drawing on the canvas, over what the framebuffer already has
+pub fn begin(framebuffer: [i32; 2]) {
+    let canvas = Canvas::fit([framebuffer[0] as f32, framebuffer[1] as f32]);
+    unsafe {
+        glViewport(0, 0, framebuffer[0], framebuffer[1]);
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+        // Down the screen as the canvas goes
+        ortho_2d(0.0, framebuffer[0].max(1) as f32, framebuffer[1].max(1) as f32, 0.0);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glTranslatef(canvas.offset[0], canvas.offset[1], 0.0);
+        glScalef(canvas.scale, canvas.scale, 1.0);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
+        // The level may be drawn in lines; the 3D view sets its own each frame
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    }
+}
+
+pub fn end() {
+    unsafe {
+        glDisable(GL_BLEND);
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_DEPTH_TEST);
+        glColor4f(1.0, 1.0, 1.0, 1.0);
+    }
+}
+
+pub fn fill(rect: Rect, color: Color) {
     unsafe {
         glDisable(GL_TEXTURE_2D);
         glColor4f(color[0], color[1], color[2], color[3]);

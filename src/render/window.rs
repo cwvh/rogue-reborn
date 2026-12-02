@@ -34,6 +34,7 @@ pub fn open(args: &Args) -> (glfw::Glfw, glfw::PWindow, glfw::GlfwReceiver<(f64,
     window.set_scroll_polling(true);
     window.set_mouse_button_polling(true);
     window.set_char_polling(true);
+    window.set_focus_polling(true);
     gl::load_with(|s| window.get_proc_address(s) as *const _);
 
     // OpenGL setup
